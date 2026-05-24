@@ -1,6 +1,5 @@
 import React from 'react';
 import TodoItem from './TodoItem';
-import { Todo } from '../types/todo';
 
 interface TodoListProps {
   todos: Todo[];
