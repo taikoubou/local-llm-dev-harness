@@ -1,12 +1,6 @@
 import React from 'react';
-import TodoItem from './TodoItem';
 import { Todo } from '../types/todo';
-
-interface TodoListProps {
-  todos: Todo[];
-  onToggleComplete: (id: string) => void;
-  onDelete: (id: string) => void;
-}
+import type { TodoItemProps } from './TodoItem';
 
 const TodoList: React.FC<TodoListProps> = ({ todos, onToggleComplete, onDelete }) => {
   return (
