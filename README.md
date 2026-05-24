@@ -1,73 +1,117 @@
-# React + TypeScript + Vite
+# Local LLM Harness Experiment (Aider + Qwen)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This project is a small experimental setup for testing local LLM-driven development using:
 
-Currently, two official plugins are available:
+- Aider (agent layer)
+- Ollama
+- Qwen2.5-Coder
+- React + TypeScript (Vite)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The goal is not production quality, but to study:
+- how local LLMs behave under strict constraints
+- how well they can follow scoped task execution
+- how agent-style workflows can be structured
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Project Structure
 
-## Expanding the ESLint configuration
+- AGENTS.md  
+  Rules for AI behavior (strict execution constraints)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- TASK.md  
+  Overall project goal (Todo app implementation)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- docs/design.md  
+  Architecture and component responsibilities
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+  - WORK.md  
+    Current active task (single source of execution intent)
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- src/  
+  Application code (React + TypeScript)
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Core Idea
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+This project uses a "harness-based workflow":
+
+Human defines:
+- TASK (what to build)
+- DESIGN (how it should be structured)
+- WORK (what to do now)
+
+AI executes:
+- only the current WORK scope
+- under strict constraints defined in AGENTS.md
+
+---
+
+## Execution Model
+
+1. Human updates WORK.md
+2. Aider reads WORK.md + design context
+3. LLM proposes patch
+4. Human verifies via build
+5. Errors are fed back as minimal correction requests
+
+---
+
+## Key Constraints
+
+- No cross-file modifications unless explicitly allowed
+- No refactoring unless requested
+- All changes must pass TypeScript build
+- Prefer minimal diffs over structural changes
+
+---
+
+## Known Behavior (Local LLM Notes)
+
+Using Qwen2.5-Coder locally may result in:
+- occasional over-editing (repair overshoot)
+- misinterpretation of diff-style instructions
+- weaker constraint adherence compared to hosted models
+
+This is expected and part of the experiment.
+
+---
+
+## Goal of This Experiment
+
+To evaluate:
+- whether local LLMs can be used in a controlled dev loop
+- how much prompt + structure can compensate for model limitations
+- where agent frameworks (like Aider) succeed or fail with small models
+
+---
+
+## Future Extensions
+
+- automated WORK.md update loop
+- error-driven task generation
+- git-based evaluation logging
+- replacement comparison with hosted LLMs (Claude / Codex)
+
+---
+
+## Status
+
+Experimental / learning system (not production-ready))
+
+## How to Run Aider
+
+Start Aider with the following command:
+
+```bash
+aider --no-auto-commits --model ollama/qwen2.5-coder:7b
+
+
+## Recommended Workflow
+
+1. Update WORK.md
+2. Run Aider
+3. Review diff
+4. Run build
+5. Commit manually if OK
